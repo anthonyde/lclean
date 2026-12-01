@@ -42,26 +42,14 @@ inductive Typed : ∀ {n : Nat}, @Ctx Ty n → Term Ty → Ty → Prop
 notation Γ " ⊢ " t " : " T => Typed Γ t T
 
 -- TAPL 9.3.4
-lemma canon_a {t : Term Ty} : Val t → (⬝ ⊢ t : .a) → t = .a := by
-  grind only [Typed, Val]
-
 lemma canon_fn {T₁ T₂ : Ty} {t : Term Ty} : Val t → (⬝ ⊢ t : T₁ ⤳ T₂) → ∃ s, t = .abs T₁ s := by
   grind only [Typed, Val]
 
 -- TAPL 9.3.5
 theorem progress {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Val t ∨ (∃ t', t ⟶v t') := by
   intro hT
-  induction t generalizing T with
-  | a =>
-    left
-    exact .a
-  | var k =>
-    cases hT with
-    | var hT => grind only
-  | abs T t ih =>
-    left
-    exact .abs
-  | app t₁ t₂ ih₁ ih₂ =>
+  induction t generalizing T
+  case app t₁ t₂ ih₁ ih₂ =>
     right
     cases hT with
     | app hT₁ hT₂ =>
@@ -77,6 +65,8 @@ theorem progress {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Val t ∨ (∃ t',
       | inr ht₁ =>
         obtain ⟨t₁', ht₁⟩ := ht₁
         exact ⟨_, .app₁ ht₁⟩
+  all_goals
+    grind only [Typed, Val]
 
 lemma nf_val {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → NormalForm CBV t → Val t := by
   grind only [NormalForm, Typed, progress]
