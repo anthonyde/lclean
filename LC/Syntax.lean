@@ -8,7 +8,6 @@ namespace Syntax
 
 -- Nameless λ-calculus using de Bruijn indices
 inductive Term (τ : Type) : Type
-  | a : Term τ
   | var : Nat → Term τ
   | abs : τ → Term τ → Term τ
   | app : Term τ → Term τ → Term τ

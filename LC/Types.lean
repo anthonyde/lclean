@@ -26,8 +26,6 @@ notation T₁ " ⤳ " T₂ => Ty.f T₁ T₂
 
 -- Typing relation
 inductive Typed : ∀ {n : Nat}, @Ctx Ty n → Term Ty → Ty → Prop
-  | a : ∀ {Γ},
-    Typed Γ .a .a
   | var : ∀ {Γ} k {T},
     Ctx.mem Γ k = T →
     Typed Γ (.var ↑k) T
@@ -76,9 +74,6 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
     (Γ ⊢ t : T) → ([Γ << T'] c) ⊢ shift ↑c t : T := by
   intro hT
   induction t generalizing n Γ T with
-  | a =>
-    cases hT with
-    | a => exact .a
   | var k =>
     cases hT with
     | var k hT =>
@@ -151,9 +146,6 @@ lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n +
     (Γ ⊢ t : T) → (Γ.insert T c ⊢ t' : T') → Γ ⊢ unshift c (sub c (shift c t) t') : T' := by
   intro hT hT'
   induction t' generalizing n t T' with
-  | a =>
-    cases hT' with
-    | a => exact .a
   | var k =>
     cases hT' with
     | var k hT' =>

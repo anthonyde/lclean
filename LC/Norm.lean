@@ -123,9 +123,6 @@ lemma msub_closed {T : Ty} {t : Term Ty} {j : Nat} {σ : List (Term Ty)} :
     (⬝ ⊢ t : T) → msub j σ t = t :=
   msub_closed' (by linarith)
 
-lemma msub_a {j : Nat} {σ : List (Term Ty)} : msub j σ .a = .a :=
-  msub_closed .a
-
 lemma sub_comm {i j : Nat} {T T' : Ty} {t s s' : Term Ty} :
     (⬝ ⊢ s : T) → (⬝ ⊢ s' : T') → i ≠ j → [i ↦ s] ([j ↦ s'] t) = [j ↦ s'] ([i ↦ s] t) := by
   induction t generalizing i j s s' <;> grind only [shift_closed, sub, sub_closed]
@@ -188,11 +185,6 @@ lemma msub_pres {n m : Nat} {Δ : List Ty} {σ : List (Term Ty)} {Γ : Ctx m} {T
     Inst n Δ σ → (mextend Δ Γ ⊢ t : T) → Γ ⊢ msub m σ t : T := by
   intro hI hT
   induction t generalizing m Γ T with
-  | a =>
-    cases hT with
-    | a =>
-      rw [msub_a]
-      exact .a
   | var k =>
     cases hT with
     | var k hT =>
@@ -224,14 +216,6 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
     (mextend Δ ⬝ ⊢ t : T) → Inst n Δ σ → R T (msub 0 σ t) := by
   intro hT hI
   induction t generalizing n Δ σ T with
-  | a =>
-    cases hT with
-    | a =>
-      rw [msub_a]
-      split_ands
-      · exact .a
-      · exact val_halts .a
-      · trivial
   | var k =>
     cases hT with
     | var k hT =>

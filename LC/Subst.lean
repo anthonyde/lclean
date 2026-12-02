@@ -15,12 +15,10 @@ variable {τ : Type}
 -- Substitution
 -- TAPL 6.2.1
 def shift (c : Nat) : Term τ → Term τ
-  | .a => .a
   | .var k => .var (if k < c then k else k + 1)
   | .abs T t => .abs T (shift (c + 1) t)
   | .app t₁ t₂ => .app (shift c t₁) (shift c t₂)
 def unshift (c : Nat) : Term τ → Term τ
-  | .a => .a
   | .var k => .var (if k < c then k else k - 1)
   | .abs T t => .abs T (unshift (c + 1) t)
   | .app t₁ t₂ => .app (unshift c t₁) (unshift c t₂)
@@ -41,7 +39,6 @@ theorem unshift_comm {t : Term τ} {c₁ c₂ : Nat} :
 
 -- TAPL 6.2.4
 def sub (j : Nat) (s : Term τ) : Term τ → Term τ
-  | .a => .a
   | .var k => if k = j then s else .var k
   | .abs T t => .abs T (sub (j + 1) (↑¹s) t)
   | .app t₁ t₂ => .app (sub j s t₁) (sub j s t₂)
@@ -57,7 +54,6 @@ theorem sub_shift_comm {t s : Term τ} {c j : Nat} :
 
 -- Free variables of a term
 def fv : Term τ → Nat → Prop
-  | .a, _ => False
   | .var k, j => j = k
   | .abs _ t, j => fv t (j + 1)
   | .app t₁ t₂, j => fv t₁ j ∨ fv t₂ j

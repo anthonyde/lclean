@@ -27,8 +27,6 @@ notation t " ⟶*n " t' => Multi CBN t t'
 
 -- Call-by-value semantics
 inductive Val : Term τ → Prop
-  | a :
-    Val .a
   | abs : ∀ {T t},
     Val (.abs T t)
 inductive CBV : Term τ → Term τ → Prop
@@ -83,15 +81,16 @@ inductive PBeta : Term τ → Term τ → Prop
 notation t " ⟹β " t' => PBeta t t'
 notation t " ⟹*β " t' => Multi PBeta t t'
 
-example {T : τ} : CBN (.app (.abs T (.var 0)) .a) .a := by
+example {T : τ} : CBN (.app (.abs T (.var 0)) (.abs T (.var 0))) (.abs T (.var 0)) := by
   exact .abs
 
-example {T : τ} : CBV (.app (.abs T (.var 0)) .a) .a := by
-  exact .appabs .a
+example {T : τ} : CBV (.app (.abs T (.var 0)) (.abs T (.var 0))) (.abs T (.var 0)) := by
+  exact .appabs .abs
 
 lemma val_nf {t : Term τ} : Val t → NormalForm CBV t := by
   intro v ⟨t', ht⟩
-  cases v <;> contradiction
+  cases v
+  cases ht
 
 -- SF2: Smallstep
 theorem cbn_det : Deterministic (@CBN τ) := by
@@ -205,9 +204,6 @@ lemma pbeta_closed {t t' : Term τ} : (t ⟶β t') → t ⟹β t' := by
 lemma multi_beta_closed {t t' : Term τ} : (t ⟹β t') → t ⟶*β t' := by
   intro ht
   induction t generalizing t' with
-  | a =>
-    cases ht
-    exact .refl
   | var k =>
     cases ht
     exact .refl
@@ -266,9 +262,6 @@ lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} :
     (t ⟹β t') → (s ⟹β s') → ([j ↦ s] t) ⟹β [j ↦ s'] t' := by
   intro ht hs
   induction t generalizing t' s s' j with
-  | a =>
-    cases ht
-    exact .refl
   | var k =>
     cases ht
     dsimp [sub]
@@ -305,7 +298,6 @@ lemma pbeta_appabs_inv {T : τ} {t₁ t₂ t' : Term τ} :
 
 -- Takahashi1995 §1 (5)
 def star : Term τ → Term τ
-  | .a => .a
   | .var k => .var k
   | .abs T t => .abs T (star t)
   | .app (.abs _ t₁) t₂ => β (star t₁) (star t₂)
@@ -313,7 +305,6 @@ def star : Term τ → Term τ
 theorem pbeta_star {t t' : Term τ} : (t ⟹β t') → t' ⟹β star t := by
   intro ht
   induction t generalizing t' with
-  | a
   | var k =>
     cases ht
     exact .refl
@@ -322,7 +313,6 @@ theorem pbeta_star {t t' : Term τ} : (t ⟹β t') → t' ⟹β star t := by
     exact .abs (ih ht₁)
   | app t₁ t₂ ih₁ ih₂ =>
     cases t₁ with
-    | a
     | var
     | app =>
       cases ht with
