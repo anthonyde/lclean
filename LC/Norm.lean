@@ -94,12 +94,7 @@ lemma cbv_pres_R {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶v t') →
 
 lemma multi_pres_R {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶*v t') → (R T t ↔ R T t') := by
   intro hT ht
-  induction ht with
-  | refl => rfl
-  | @step _ t' _ ht ht' ih =>
-    trans R T t'
-    · exact cbv_pres_R hT ht
-    · exact ih (preservation hT ht)
+  induction ht <;> grind only [cbv_pres_R, preservation]
 
 -- SF2: Norm
 inductive Inst : Nat → List Ty → List (Term Ty) → Prop
@@ -134,21 +129,8 @@ lemma sub_msub_comm {i j : Nat} {σ : List (Term Ty)} {T : Ty} {t s : Term Ty} :
 lemma msub_var {j k : Nat} {σ : List (Term Ty)} :
     ClosedEnv σ → msub j σ (.var k) =
     if h : j ≤ k ∧ k - j < σ.length then σ[k - j]'(by linarith) else .var k := by
-  intro hσ
-  induction σ generalizing j with
-  | nil =>
-    dsimp [msub]
-    grind only
-  | cons v σ' ih =>
-    obtain ⟨⟨T, hT⟩, hσ'⟩ := hσ
-    dsimp [msub]
-    rw [sub_msub_comm hT hσ']
-    · dsimp [sub]
-      split <;> split
-      case' cons.isTrue.isTrue => rw [msub_closed hT]
-      all_goals
-        grind only [= List.getElem_cons]
-    · linarith
+  induction σ generalizing j <;> dsimp [msub] <;>
+    grind only [= List.getElem_cons, ClosedEnv, msub_closed, sub, sub_msub_comm]
 
 lemma msub_abs {j : Nat} {σ : List (Term Ty)} {T : Ty} {t : Term Ty} :
     ClosedEnv σ → msub j σ (.abs T t) = .abs T (msub (j + 1) σ t) := by
@@ -200,17 +182,8 @@ lemma msub_pres {n m : Nat} {Δ : List Ty} {σ : List (Term Ty)} {Γ : Ctx m} {T
       · omega
       · apply Typed.var (k.castLT _)
         rfl
-  | abs T₁ t ih =>
-    cases hT with
-    | abs hT₂ =>
-      rw [msub_abs (inst_closed_env hI)]
-      rw [mextend_extend] at hT₂
-      exact .abs (ih hT₂)
-  | app t₁ t₂ ih₁ ih₂ =>
-    cases hT with
-    | app hT₁ hT₂ =>
-      rw [msub_app]
-      exact .app (ih₁ hT₁) (ih₂ hT₂)
+  | abs T₁ t ih => grind only [Typed, inst_closed_env, mextend_extend, msub_abs]
+  | app t₁ t₂ ih₁ ih₂ => grind only [Typed, msub_app]
 
 lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term Ty} :
     (mextend Δ ⬝ ⊢ t : T) → Inst n Δ σ → R T (msub 0 σ t) := by
@@ -224,7 +197,6 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
       rw [msub_var (inst_closed_env hI)]
       rw [mextend_mem] at hT
       apply inst_R hI k
-      case var.var.h => omega
       all_goals
         grind only
   | abs T₁ t ih =>
@@ -251,12 +223,7 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
           rw [unshift_closed hT₂'']
           exact ih hT₂ (.cons hv hR' hI)
         · exact .app (.abs hT₂') hT₁
-  | app t₁ t₂ ih₁ ih₂ =>
-    cases hT with
-    | app hT₁ hT₂ =>
-      rw [msub_app]
-      obtain ⟨hT₁, hH₁, hR₁⟩ := ih₁ hT₁ hI
-      exact hR₁ _ (ih₂ hT₂ hI)
+  | app t₁ t₂ ih₁ ih₂ => grind only [R, Typed, msub_app]
 
 -- TAPL 12.1.6
 theorem normalization {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Halts CBV t := by
