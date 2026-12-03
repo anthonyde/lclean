@@ -15,13 +15,11 @@ namespace Multi
 variable {τ : Type}
 
 -- SF2: Norm
-def msub (j : Nat) (σ : List (Term τ)) (t : Term τ) : Term τ :=
-  match σ with
-  | [] => t
-  | v :: σ' => [j ↦ v] msub (j + 1) σ' t
+def msub (j : Nat) : List (Term τ) → Term τ → Term τ
+  | [], t => t
+  | v :: σ', t => [j ↦ v] msub (j + 1) σ' t
 
-def mbuild (Δ : List τ) : @Ctx τ Δ.length :=
-  match Δ with
+def mbuild : (Δ : List τ) → @Ctx τ Δ.length
   | [] => .empty
   | T :: Δ' => mbuild Δ' ▹ T
 
@@ -42,7 +40,7 @@ lemma mbuild_mem {Δ : List τ} {i : Fin Δ.length} : (mbuild Δ)[i] = Δ[i] := 
 
 lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n + m)} :
     (mcat Γ₁ Γ₂)[i] =
-    if h : m ≤ i then Γ₁[i.subNat m (by linarith)] else Γ₂[i.castLT (by linarith)] := by
+    if h : m ≤ i then Γ₁[i.subNat m h] else Γ₂[i.castLT (by linarith)] := by
   induction Γ₂ with
   | empty =>
     rw [dite_cond_eq_true (by grind only)]

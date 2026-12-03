@@ -26,11 +26,9 @@ def Ctx.mem {n : Nat} : @Ctx τ n → Fin n → τ
   | extend _ T, ⟨0, _⟩ => T
   | extend Γ _, ⟨k + 1, _⟩ => Γ.mem ⟨k, by linarith⟩
 
-def Ctx.insert {n : Nat} (Γ : @Ctx τ n) (T : τ) : Fin (n + 1) → @Ctx τ (n + 1)
-  | 0 => Γ ▹ T
-  | ⟨i + 1, _⟩ =>
-    match Γ with
-    | extend Γ' T' => Γ'.insert T ⟨i, by linarith⟩ ▹ T'
+def Ctx.insert {n : Nat} : @Ctx τ n → τ → Fin (n + 1) → @Ctx τ (n + 1)
+  | Γ, T, 0 => Γ ▹ T
+  | extend Γ' T', T, ⟨i + 1, _⟩ => Γ'.insert T ⟨i, by linarith⟩ ▹ T'
 
 notation:70 Γ "[" i "]" => Ctx.mem Γ i
 notation "[" Γ " << " T "]" => Ctx.insert Γ T
