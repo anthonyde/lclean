@@ -18,21 +18,21 @@ variable {τ : Type}
 def msub (j : Nat) (σ : List (Term τ)) (t : Term τ) : Term τ :=
   match σ with
   | [] => t
-  | v :: σ' => [j ↦ v] (msub (j + 1) σ' t)
+  | v :: σ' => [j ↦ v] msub (j + 1) σ' t
 
 def mbuild (Δ : List τ) : @Ctx τ Δ.length :=
   match Δ with
   | [] => .empty
-  | T :: Δ' => (mbuild Δ').extend T
+  | T :: Δ' => mbuild Δ' ▹ T
 
 def mcat {n m : Nat} (Γ : @Ctx τ n) : @Ctx τ m → @Ctx τ (n + m)
-  | ⬝ => Γ
-  | Ctx.extend Γ' T => (mcat Γ Γ').extend T
+  | .empty => Γ
+  | .extend Γ' T => mcat Γ Γ' ▹ T
 
 def mextend {n : Nat} (Δ : List τ) : @Ctx τ n → @Ctx τ (Δ.length + n) :=
   mcat (mbuild Δ)
 
-lemma mbuild_mem {Δ : List τ} {i : Fin Δ.length} : (mbuild Δ).mem i = Δ[i] := by
+lemma mbuild_mem {Δ : List τ} {i : Fin Δ.length} : (mbuild Δ)[i] = Δ[i] := by
   induction Δ with
   | nil => exact Fin.elim0 i
   | cons T Δ' ih =>
@@ -41,8 +41,8 @@ lemma mbuild_mem {Δ : List τ} {i : Fin Δ.length} : (mbuild Δ).mem i = Δ[i] 
     | succ i' => exact ih
 
 lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n + m)} :
-    (mcat Γ₁ Γ₂).mem i =
-    if h : m ≤ i then Γ₁.mem (i.subNat m (by linarith)) else Γ₂.mem (i.castLT (by linarith)) := by
+    (mcat Γ₁ Γ₂)[i] =
+    if h : m ≤ i then Γ₁[i.subNat m (by linarith)] else Γ₂[i.castLT (by linarith)] := by
   induction Γ₂ with
   | empty =>
     rw [dite_cond_eq_true (by grind only)]
@@ -65,8 +65,8 @@ lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n +
           linarith
 
 lemma mextend_mem {Δ : List τ} {n : Nat} {Γ : Ctx n} {i : Fin (Δ.length + n)} :
-    (mextend Δ Γ).mem i =
-    if h : n ≤ i then Δ[i - n]'(by grind only) else Γ.mem (i.castLT (by linarith)) := by
+    (mextend Δ Γ)[i] =
+    if h : n ≤ i then Δ[i - n]'(by grind only) else Γ[i.castLT (by linarith)] := by
   induction Δ with
   | nil =>
     split
@@ -87,9 +87,9 @@ lemma mextend_mem {Δ : List τ} {n : Nat} {Γ : Ctx n} {i : Fin (Δ.length + n)
       rfl
     · rfl
 
-lemma mextend_nil : mextend (@List.nil τ) ⬝ = ⬝ := rfl
+lemma mextend_nil : mextend (@List.nil τ) ∅ = ∅ := rfl
 
-lemma mextend_cons {Δ : List τ} {T : τ} : mextend (T :: Δ) ⬝ = (mextend Δ ⬝).extend T := rfl
+lemma mextend_cons {Δ : List τ} {T : τ} : mextend (T :: Δ) ∅ = mextend Δ ∅ ▹ T := rfl
 
 lemma mextend_extend {Δ : List τ} {n : Nat} {Γ : Ctx n} {T : τ} :
-    (mextend Δ Γ).extend T = mextend Δ (Γ.extend T) := rfl
+    mextend Δ Γ ▹ T = mextend Δ (Γ ▹ T) := rfl

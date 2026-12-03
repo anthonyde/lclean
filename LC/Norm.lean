@@ -19,11 +19,11 @@ namespace Norm
 
 -- SF2: Norm
 def R (T : Ty) (t : Term Ty) : Prop :=
-  (⬝ ⊢ t : T) ∧
+  ⊢ t : T ∧
   Halts CBV t ∧
   match T with
   | .a => True
-  | .f T₁ T₂ => ∀ s, R T₁ s → R T₂ (.app t s)
+  | .f T₁ T₂ => ∀ s, R T₁ s → R T₂ (t•s)
 
 -- TAPL 12.1.3
 lemma R_halts {T : Ty} {t : Term Ty} : R T t → Halts CBV t := by
@@ -32,7 +32,7 @@ lemma R_halts {T : Ty} {t : Term Ty} : R T t → Halts CBV t := by
   obtain ⟨hT, hH, -⟩ := hR
   exact hH
 
-lemma R_closed_wt {T : Ty} {t : Term Ty} : R T t → ⬝ ⊢ t : T := by
+lemma R_closed_wt {T : Ty} {t : Term Ty} : R T t → ⊢ t : T := by
   unfold R
   intro hR
   obtain ⟨hT, hH, -⟩ := hR
@@ -55,7 +55,7 @@ lemma cbv_pres_halt {t t' : Term Ty} (ht : t ⟶v t') : Halts CBV t ↔ Halts CB
     obtain ⟨t'', ht', hN⟩ := hH
     exact ⟨_, .step ht ht', hN⟩
 
-lemma cbv_pres_R' {T : Ty} {t t' : Term Ty} : (t ⟶v t') → R T t → R T t' := by
+lemma cbv_pres_R' {T : Ty} {t t' : Term Ty} : t ⟶v t' → R T t → R T t' := by
   intro ht hR
   induction T generalizing t t' with
   | a =>
@@ -71,7 +71,7 @@ lemma cbv_pres_R' {T : Ty} {t t' : Term Ty} : (t ⟶v t') → R T t → R T t' :
     · intro s hR₁
       exact ih₂ (.app₁ ht) (hR _ hR₁)
 
-lemma cbv_pres_R'' {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶v t') → R T t' → R T t := by
+lemma cbv_pres_R'' {T : Ty} {t t' : Term Ty} : ⊢ t : T → t ⟶v t' → R T t' → R T t := by
   intro hT ht hR
   induction T generalizing t t' with
   | a =>
@@ -88,11 +88,11 @@ lemma cbv_pres_R'' {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶v t') �
       exact ih₂ (.app hT (R_closed_wt hR₁)) (.app₁ ht) (hR _ hR₁)
 
 -- TAPL 12.1.4
-lemma cbv_pres_R {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶v t') → (R T t ↔ R T t') := by
+lemma cbv_pres_R {T : Ty} {t t' : Term Ty} : ⊢ t : T → t ⟶v t' → (R T t ↔ R T t') := by
   intro hT ht
   exact ⟨cbv_pres_R' ht, cbv_pres_R'' hT ht⟩
 
-lemma multi_pres_R {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶*v t') → (R T t ↔ R T t') := by
+lemma multi_pres_R {T : Ty} {t t' : Term Ty} : ⊢ t : T → t ⟶*v t' → (R T t ↔ R T t') := by
   intro hT ht
   induction ht <;> grind only [cbv_pres_R, preservation]
 
@@ -108,36 +108,36 @@ inductive Inst : Nat → List Ty → List (Term Ty) → Prop
 
 def ClosedEnv : List (Term Ty) → Prop
   | [] => True
-  | t :: σ' => (∃ T, ⬝ ⊢ t : T) ∧ ClosedEnv σ'
+  | t :: σ' => (∃ T, ⊢ t : T) ∧ ClosedEnv σ'
 
 lemma msub_closed' {n j : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} {σ : List (Term Ty)} :
-    n ≤ j → (Γ ⊢ t : T) → msub j σ t = t := by
+    n ≤ j → Γ ⊢ t : T → msub j σ t = t := by
   induction σ generalizing n j <;> grind only [msub, sub_closed']
 
 lemma msub_closed {T : Ty} {t : Term Ty} {j : Nat} {σ : List (Term Ty)} :
-    (⬝ ⊢ t : T) → msub j σ t = t :=
+    ⊢ t : T → msub j σ t = t :=
   msub_closed' (by linarith)
 
 lemma sub_comm {i j : Nat} {T T' : Ty} {t s s' : Term Ty} :
-    (⬝ ⊢ s : T) → (⬝ ⊢ s' : T') → i ≠ j → [i ↦ s] ([j ↦ s'] t) = [j ↦ s'] ([i ↦ s] t) := by
+    ⊢ s : T → ⊢ s' : T' → i ≠ j → [i ↦ s] [j ↦ s'] t = [j ↦ s'] [i ↦ s] t := by
   induction t generalizing i j s s' <;> grind only [shift_closed, sub, sub_closed]
 
 lemma sub_msub_comm {i j : Nat} {σ : List (Term Ty)} {T : Ty} {t s : Term Ty} :
-    (⬝ ⊢ s : T) → ClosedEnv σ → i < j → [i ↦ s] (msub j σ t) = msub j σ ([i ↦ s] t) := by
+    ⊢ s : T → ClosedEnv σ → i < j → [i ↦ s] msub j σ t = msub j σ [i ↦ s] t := by
   induction σ generalizing j <;> grind only [ClosedEnv, msub, sub_comm]
 
 lemma msub_var {j k : Nat} {σ : List (Term Ty)} :
-    ClosedEnv σ → msub j σ (.var k) =
-    if h : j ≤ k ∧ k - j < σ.length then σ[k - j]'(by linarith) else .var k := by
+    ClosedEnv σ →
+    msub j σ #k = if h : j ≤ k ∧ k - j < σ.length then σ[k - j]'(by linarith) else #k := by
   induction σ generalizing j <;> dsimp [msub] <;>
     grind only [= List.getElem_cons, ClosedEnv, msub_closed, sub, sub_msub_comm]
 
 lemma msub_abs {j : Nat} {σ : List (Term Ty)} {T : Ty} {t : Term Ty} :
-    ClosedEnv σ → msub j σ (.abs T t) = .abs T (msub (j + 1) σ t) := by
+    ClosedEnv σ → msub j σ λT, t = λT, msub (j + 1) σ t := by
   induction σ generalizing j t <;> grind only [ClosedEnv, msub, shift_closed, sub]
 
 lemma msub_app {j : Nat} {σ : List (Term Ty)} {t₁ t₂ : Term Ty} :
-    msub j σ (.app t₁ t₂) = .app (msub j σ t₁) (msub j σ t₂) := by
+    msub j σ (t₁•t₂) = msub j σ t₁•msub j σ t₂ := by
   induction σ generalizing j t₁ t₂ <;> grind only [msub, sub]
 
 lemma inst_Δ_length_eq {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} :
@@ -164,7 +164,7 @@ lemma inst_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} :
   induction hI <;> grind only [= List.getElem_cons, = List.length_nil]
 
 lemma msub_pres {n m : Nat} {Δ : List Ty} {σ : List (Term Ty)} {Γ : Ctx m} {T : Ty} {t : Term Ty} :
-    Inst n Δ σ → (mextend Δ Γ ⊢ t : T) → Γ ⊢ msub m σ t : T := by
+    Inst n Δ σ → mextend Δ Γ ⊢ t : T → Γ ⊢ msub m σ t : T := by
   intro hI hT
   induction t generalizing m Γ T with
   | var k =>
@@ -186,7 +186,7 @@ lemma msub_pres {n m : Nat} {Δ : List Ty} {σ : List (Term Ty)} {Γ : Ctx m} {T
   | app t₁ t₂ ih₁ ih₂ => grind only [Typed, msub_app]
 
 lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term Ty} :
-    (mextend Δ ⬝ ⊢ t : T) → Inst n Δ σ → R T (msub 0 σ t) := by
+    mextend Δ ∅ ⊢ t : T → Inst n Δ σ → R T (msub 0 σ t) := by
   intro hT hI
   induction t generalizing n Δ σ T with
   | var k =>
@@ -226,7 +226,7 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
   | app t₁ t₂ ih₁ ih₂ => grind only [R, Typed, msub_app]
 
 -- TAPL 12.1.6
-theorem normalization {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Halts CBV t := by
+theorem normalization {T : Ty} {t : Term Ty} : ⊢ t : T → Halts CBV t := by
   intro hT
   rw [← mextend_nil] at hT
   exact R_halts (msub_R hT .nil)

@@ -15,16 +15,16 @@ variable {τ : Type}
 -- Substitution
 -- TAPL 6.2.1
 def shift (c : Nat) : Term τ → Term τ
-  | .var k => .var (if k < c then k else k + 1)
-  | .abs T t => .abs T (shift (c + 1) t)
-  | .app t₁ t₂ => .app (shift c t₁) (shift c t₂)
+  | .var k => #(if k < c then k else k + 1)
+  | .abs T t => λT, shift (c + 1) t
+  | .app t₁ t₂ => shift c t₁•shift c t₂
 def unshift (c : Nat) : Term τ → Term τ
-  | .var k => .var (if k < c then k else k - 1)
-  | .abs T t => .abs T (unshift (c + 1) t)
-  | .app t₁ t₂ => .app (unshift c t₁) (unshift c t₂)
+  | .var k => #(if k < c then k else k - 1)
+  | .abs T t => λT, unshift (c + 1) t
+  | .app t₁ t₂ => unshift c t₁•unshift c t₂
 
-notation "↑¹" t => shift 0 t
-notation "↑⁻¹" t => unshift 0 t
+prefix:max "↑¹" => shift 0
+prefix:max "↑⁻¹" => unshift 0
 
 theorem shift_comm {t : Term τ} {c₁ c₂ : Nat} :
     c₁ ≤ c₂ → shift c₁ (shift c₂ t) = shift (c₂ + 1) (shift c₁ t) := by
@@ -39,17 +39,17 @@ theorem unshift_comm {t : Term τ} {c₁ c₂ : Nat} :
 
 -- TAPL 6.2.4
 def sub (j : Nat) (s : Term τ) : Term τ → Term τ
-  | .var k => if k = j then s else .var k
-  | .abs T t => .abs T (sub (j + 1) (↑¹s) t)
-  | .app t₁ t₂ => .app (sub j s t₁) (sub j s t₂)
+  | .var k => if k = j then s else #k
+  | .abs T t => λT, sub (j + 1) ↑¹s t
+  | .app t₁ t₂ => sub j s t₁•sub j s t₂
 
-notation "[" j " ↦ " s "]" => sub j s
+notation:max "[" j " ↦ " s "] " t:70 => sub j s t
 
-theorem shift_sub {t s : Term τ} {c : Nat} : sub c s (shift c t) = shift c t := by
+theorem shift_sub {t s : Term τ} {c : Nat} : [c ↦ s] shift c t = shift c t := by
   induction t generalizing s c <;> grind only [shift, sub]
 
 theorem sub_shift_comm {t s : Term τ} {c j : Nat} :
-    c ≤ j → shift c ([j ↦ s] t) = [j + 1 ↦ shift c s] (shift c t) := by
+    c ≤ j → shift c [j ↦ s] t = [j + 1 ↦ shift c s] shift c t := by
   induction t generalizing s c j <;> grind only [shift, shift_comm, sub]
 
 -- Free variables of a term
@@ -81,7 +81,7 @@ theorem shift_unshift_comm {t : Term τ} {c₁ c₂ : Nat} (hf : ¬fv t c₂) :
   induction t generalizing c₁ c₂ <;> grind only [fv, shift, unshift]
 
 theorem sub_unshift_comm {t s : Term τ} {c j : Nat} (hf : ¬fv s c) (hf' : ¬fv t c) :
-    j < c → unshift c ([j ↦ s] t) = [j ↦ unshift c s] (unshift c t) := by
+    j < c → unshift c [j ↦ s] t = [j ↦ unshift c s] unshift c t := by
   induction t generalizing s c j <;>
     grind only [fv, shift_pres_not_fv, shift_unshift_comm, sub, unshift]
 
@@ -107,7 +107,7 @@ theorem β_unshift_comm {t s : Term τ} {c : Nat} (hf : ¬fv s c) (hf' : ¬fv t 
   grind only [shift_pres_not_fv, shift_unshift_comm, sub_unshift_comm, unshift_comm]
 
 theorem β_sub_comm {t s₁ s₂ : Term τ} {j : Nat} :
-    [j ↦ s₂] (β t s₁) = β ([j + 1 ↦ ↑¹s₂] t) ([j ↦ s₂] s₁) := by
+    [j ↦ s₂] β t s₁ = β ([j + 1 ↦ ↑¹s₂] t) [j ↦ s₂] s₁ := by
   unfold β
   generalize hc : 0 = c
   have hj : c ≤ j := by omega

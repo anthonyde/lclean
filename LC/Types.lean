@@ -22,29 +22,31 @@ inductive Ty : Type
   | a : Ty
   | f : Ty → Ty → Ty
 
-notation T₁ " ⤳ " T₂ => Ty.f T₁ T₂
+notation "ι" => Ty.a
+infixl:65 " ⤳ " => Ty.f
 
 -- Typing relation
 inductive Typed : ∀ {n : Nat}, @Ctx Ty n → Term Ty → Ty → Prop
   | var : ∀ {Γ} k {T},
-    Ctx.mem Γ k = T →
-    Typed Γ (.var ↑k) T
+    Γ[k] = T →
+    Typed Γ #↑k T
   | abs : ∀ {Γ T₁ t T₂},
-    Typed (Ctx.extend Γ T₁) t T₂ →
-    Typed Γ (.abs T₁ t) (.f T₁ T₂)
+    Typed (Γ ▹ T₁) t T₂ →
+    Typed Γ (λT₁, t) (T₁ ⤳ T₂)
   | app : ∀ {Γ T₁ t₁ T₂ t₂},
-    Typed Γ t₁ (.f T₁ T₂) →
+    Typed Γ t₁ (T₁ ⤳ T₂) →
     Typed Γ t₂ T₁ →
-    Typed Γ (.app t₁ t₂) T₂
+    Typed Γ (t₁•t₂) T₂
 
-notation Γ " ⊢ " t " : " T => Typed Γ t T
+notation:65 "⊢ " t " : " T:65 => Typed ∅ t T
+notation:65 Γ " ⊢ " t " : " T:65 => Typed Γ t T
 
 -- TAPL 9.3.4
-lemma canon_fn {T₁ T₂ : Ty} {t : Term Ty} : Val t → (⬝ ⊢ t : T₁ ⤳ T₂) → ∃ s, t = .abs T₁ s := by
+lemma canon_fn {T₁ T₂ : Ty} {t : Term Ty} : Val t → ⊢ t : T₁ ⤳ T₂ → ∃ s, t = λT₁, s := by
   grind only [Typed, Val]
 
 -- TAPL 9.3.5
-theorem progress {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Val t ∨ (∃ t', t ⟶v t') := by
+theorem progress {T : Ty} {t : Term Ty} : ⊢ t : T → Val t ∨ ∃ t', t ⟶v t' := by
   intro hT
   induction t generalizing T
   case app t₁ t₂ ih₁ ih₂ =>
@@ -66,12 +68,12 @@ theorem progress {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → Val t ∨ (∃ t',
   all_goals
     grind only [Typed, Val]
 
-lemma nf_val {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → NormalForm CBV t → Val t := by
+lemma nf_val {T : Ty} {t : Term Ty} : ⊢ t : T → NormalForm CBV t → Val t := by
   grind only [NormalForm, Typed, progress]
 
 -- A context with an insertion types a term shifted s.t. there is a hole at the inserted index.
 theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.succ} :
-    (Γ ⊢ t : T) → ([Γ << T'] c) ⊢ shift ↑c t : T := by
+    Γ ⊢ t : T → [Γ << T'] c ⊢ shift ↑c t : T := by
   intro hT
   induction t generalizing n Γ T with
   | var k =>
@@ -104,28 +106,27 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
     | app hT₁ hT₂ => exact .app (ih₁ hT₁) (ih₂ hT₂)
 
 lemma shift_closed' {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} {c : Nat} :
-    n ≤ c → (Γ ⊢ t : T) → shift c t = t := by
+    n ≤ c → Γ ⊢ t : T → shift c t = t := by
   induction t generalizing n T c <;> grind only [Typed, shift]
 
-lemma shift_closed {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → (↑¹t) = t :=
+lemma shift_closed {T : Ty} {t : Term Ty} : ⊢ t : T → ↑¹t = t :=
   shift_closed' (by linarith)
 
 lemma unshift_closed' {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} {c : Nat} :
-    n ≤ c → (Γ ⊢ t : T) → unshift c t = t := by
+    n ≤ c → Γ ⊢ t : T → unshift c t = t := by
   induction t generalizing n T c <;> grind only [Typed, unshift]
 
-lemma unshift_closed {T : Ty} {t : Term Ty} : (⬝ ⊢ t : T) → (↑⁻¹t) = t :=
+lemma unshift_closed {T : Ty} {t : Term Ty} : ⊢ t : T → ↑⁻¹t = t :=
   unshift_closed' (by linarith)
 
 lemma sub_closed' {n j : Nat} {Γ : Ctx n} {T : Ty} {t s : Term Ty} :
-    n ≤ j → (Γ ⊢ t : T) → ([j ↦ s] t) = t := by
+    n ≤ j → Γ ⊢ t : T → [j ↦ s] t = t := by
   induction t generalizing n j T s <;> grind only [Typed, sub]
 
-lemma sub_closed {T : Ty} {t s : Term Ty} {j : Nat} : (⬝ ⊢ t : T) → ([j ↦ s] t) = t :=
+lemma sub_closed {T : Ty} {t s : Term Ty} {j : Nat} : ⊢ t : T → [j ↦ s] t = t :=
   sub_closed' (by linarith)
 
-lemma weakening_closed {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} :
-    (⬝ ⊢ t : T) → (Γ ⊢ t : T) := by
+lemma weakening_closed {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} : ⊢ t : T → Γ ⊢ t : T := by
   intro hT
   induction Γ with
   | empty => exact hT
@@ -133,17 +134,17 @@ lemma weakening_closed {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} :
     rw [← insert_zero, ← shift_closed hT]
     exact weakening ih
 
-example : ⬝.extend .a ⊢ .var 0 : .a := by
+example : ∅ ▹ ι ⊢ #0 : ι := by
   apply Typed.var 0
   rfl
 
-example : [(⬝.extend .a) << (.f .a .a)] 0 ⊢ ↑¹(.var 0) : .a := by
+example : [∅ ▹ ι << ι ⤳ ι] 0 ⊢ ↑¹#0 : ι := by
   apply weakening
   apply Typed.var 0
   rfl
 
 lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n + 1)} :
-    (Γ ⊢ t : T) → (Γ.insert T c ⊢ t' : T') → Γ ⊢ unshift c (sub c (shift c t) t') : T' := by
+    Γ ⊢ t : T → [Γ << T] c ⊢ t' : T' → Γ ⊢ unshift c [c ↦ shift c t] t' : T' := by
   intro hT hT'
   induction t' generalizing n t T' with
   | var k =>
@@ -188,22 +189,22 @@ lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n +
 
 -- TAPL 9.3.8
 lemma β_pres {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} :
-    (Γ ⊢ t : T) → (Γ.extend T ⊢ t' : T') → Γ ⊢ β t' t : T' := by
+    Γ ⊢ t : T → Γ ▹ T ⊢ t' : T' → Γ ⊢ β t' t : T' := by
   rw [← insert_zero]
   exact β_pres'
 
 -- TAPL 9.3.9
-theorem preservation {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → (t ⟶v t') → ⬝ ⊢ t' : T := by
+theorem preservation {T : Ty} {t t' : Term Ty} : ⊢ t : T → t ⟶v t' → ⊢ t' : T := by
   intro hT hs
   induction hs generalizing T <;> grind only [Typed, β_pres]
 
-lemma nf_pres {T : Ty} {t t' : Term Ty} : (⬝ ⊢ t : T) → NormalFormOf CBV t t' → (⬝ ⊢ t' : T) := by
+lemma nf_pres {T : Ty} {t t' : Term Ty} : ⊢ t : T → NormalFormOf CBV t t' → ⊢ t' : T := by
   intro hT hN
   obtain ⟨ht, hN⟩ := hN
   induction ht <;> grind only [preservation]
 
 lemma halts_val {T : Ty} {t t' : Term Ty} :
-    (⬝ ⊢ t : T) → Halts CBV t → NormalFormOf CBV t t' → Val t' := by
+    ⊢ t : T → Halts CBV t → NormalFormOf CBV t t' → Val t' := by
   intro hT hH hN
   have hT' := nf_pres hT hN
   obtain ⟨ht, hN⟩ := hN

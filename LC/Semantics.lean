@@ -18,48 +18,48 @@ variable {τ : Type}
 inductive CBN : Term τ → Term τ → Prop
   | app : ∀ {t₁ t₁' t₂},
     CBN t₁ t₁' →
-    CBN (.app t₁ t₂) (.app t₁' t₂)
+    CBN (t₁•t₂) (t₁'•t₂)
   | abs : ∀ {T t₁ t₂},
-    CBN (.app (.abs T t₁) t₂) (β t₁ t₂)
+    CBN ((λT, t₁)•t₂) (β t₁ t₂)
 
-notation t " ⟶n " t' => CBN t t'
-notation t " ⟶*n " t' => Multi CBN t t'
+infixl:65 " ⟶n " => CBN
+notation:65 t:66 " ⟶*n " t':65 => Multi CBN t t'
 
 -- Call-by-value semantics
 inductive Val : Term τ → Prop
   | abs : ∀ {T t},
-    Val (.abs T t)
+    Val λT, t
 inductive CBV : Term τ → Term τ → Prop
   | app₁ : ∀ {t₁ t₁' t₂},
     CBV t₁ t₁' →
-    CBV (.app t₁ t₂) (.app t₁' t₂)
+    CBV (t₁•t₂) (t₁'•t₂)
   | app₂ : ∀ {v t₂ t₂'},
     Val v →
     CBV t₂ t₂' →
-    CBV (.app v t₂) (.app v t₂')
+    CBV (v•t₂) (v•t₂')
   | appabs : ∀ {T t v},
     Val v →
-    CBV (.app (.abs T t) v) (β t v)
+    CBV ((λT, t)•v) (β t v)
 
-notation t " ⟶v " t' => CBV t t'
-notation t " ⟶*v " t' => Multi CBV t t'
+infixl:65 " ⟶v " => CBV
+notation:65 t:66 " ⟶*v " t':65 => Multi CBV t t'
 
 -- Full β-reduction semantics
 inductive Beta : Term τ → Term τ → Prop
   | abs : ∀ {T t t'},
     Beta t t' →
-    Beta (.abs T t) (.abs T t')
+    Beta (λT, t) λT, t'
   | app₁ : ∀ {t₁ t₁' t₂},
     Beta t₁ t₁' →
-    Beta (.app t₁ t₂) (.app t₁' t₂)
+    Beta (t₁•t₂) (t₁'•t₂)
   | app₂ : ∀ {t₁ t₂ t₂'},
     Beta t₂ t₂' →
-    Beta (.app t₁ t₂) (.app t₁ t₂')
+    Beta (t₁•t₂) (t₁•t₂')
   | appabs : ∀ {T t₁ t₂},
-    Beta (.app (.abs T t₁) t₂) (β t₁ t₂)
+    Beta ((λT, t₁)•t₂) (β t₁ t₂)
 
-notation t " ⟶β " t' => Beta t t'
-notation t " ⟶*β " t' => Multi Beta t t'
+infixl:65 " ⟶β " => Beta
+notation:65 t:66 " ⟶*β " t':65 => Multi Beta t t'
 
 -- Takahashi1995 Def. 1.1
 -- Parallel β-reduction semantics
@@ -68,23 +68,23 @@ inductive PBeta : Term τ → Term τ → Prop
     PBeta t t
   | abs : ∀ {T t t'},
     PBeta t t' →
-    PBeta (.abs T t) (.abs T t')
+    PBeta (λT, t) λT, t'
   | app : ∀ {t₁ t₁' t₂ t₂'},
     PBeta t₁ t₁' →
     PBeta t₂ t₂' →
-    PBeta (.app t₁ t₂) (.app t₁' t₂')
+    PBeta (t₁•t₂) (t₁'•t₂')
   | appabs : ∀ {T t₁ t₁' t₂ t₂'},
     PBeta t₁ t₁' →
     PBeta t₂ t₂' →
-    PBeta (.app (.abs T t₁) t₂) (β t₁' t₂')
+    PBeta ((λT, t₁)•t₂) (β t₁' t₂')
 
-notation t " ⟹β " t' => PBeta t t'
-notation t " ⟹*β " t' => Multi PBeta t t'
+infixl:65 " ⟹β " => PBeta
+notation:65 t:66 " ⟹*β " t':65 => Multi PBeta t t'
 
-example {T : τ} : CBN (.app (.abs T (.var 0)) (.abs T (.var 0))) (.abs T (.var 0)) := by
+example {T : τ} : (λT, #0)•λT, #0 ⟶n λT, #0 := by
   exact .abs
 
-example {T : τ} : CBV (.app (.abs T (.var 0)) (.abs T (.var 0))) (.abs T (.var 0)) := by
+example {T : τ} : (λT, #0)•λT, #0 ⟶v λT, #0 := by
   exact .appabs .abs
 
 lemma val_nf {t : Term τ} : Val t → NormalForm CBV t := by
@@ -154,45 +154,44 @@ lemma val_halts {v : Term τ} : Val v → Halts CBV v := by
   intro hv
   exact ⟨_, .refl, val_nf hv⟩
 
-lemma multi_cbv_app₂ {v t₂ t₂' : Term τ} : Val v → (t₂ ⟶*v t₂') → .app v t₂ ⟶*v .app v t₂' := by
+lemma multi_cbv_app₂ {v t₂ t₂' : Term τ} : Val v → t₂ ⟶*v t₂' → v•t₂ ⟶*v v•t₂' := by
   intro hv ht₂
   induction ht₂ with
   | refl => exact .refl
   | step ht₂ ht₂' ih => exact .step (.app₂ hv ht₂) ih
 
-lemma multi_beta_abs {T : τ} {t t' : Term τ} : (t ⟶*β t') → .abs T t ⟶*β .abs T t' := by
+lemma multi_beta_abs {T : τ} {t t' : Term τ} : t ⟶*β t' → λT, t ⟶*β λT, t' := by
   intro ht
   induction ht with
   | refl => exact .refl
   | step ht ht' ih => exact .step (.abs ht) ih
 
-lemma multi_beta_app₁ {t₁ t₁' t₂ : Term τ} : (t₁ ⟶*β t₁') → .app t₁ t₂ ⟶*β .app t₁' t₂ := by
+lemma multi_beta_app₁ {t₁ t₁' t₂ : Term τ} : t₁ ⟶*β t₁' → t₁•t₂ ⟶*β t₁'•t₂ := by
   intro ht₁
   induction ht₁ with
   | refl => exact .refl
   | step ht₁ ht₁' ih => exact .step (.app₁ ht₁) ih
 
-lemma multi_beta_app₂ {t₁ t₂ t₂' : Term τ} : (t₂ ⟶*β t₂') → .app t₁ t₂ ⟶*β .app t₁ t₂' := by
+lemma multi_beta_app₂ {t₁ t₂ t₂' : Term τ} : t₂ ⟶*β t₂' → t₁•t₂ ⟶*β t₁•t₂' := by
   intro ht₂
   induction ht₂ with
   | refl => exact .refl
   | step ht₂ ht₂' ih => exact .step (.app₂ ht₂) ih
 
-lemma pbeta_abs_inv {T : τ} {t t' : Term τ} : (.abs T t ⟹β .abs T t') → t ⟹β t' := by
+lemma pbeta_abs_inv {T : τ} {t t' : Term τ} : λT, t ⟹β λT, t' → t ⟹β t' := by
   intro ht
   cases ht with
   | refl => exact .refl
   | abs ht => exact ht
 
-lemma pbeta_abs_inv₁ {T : τ} {t₁ t' : Term τ} :
-    (.abs T t₁ ⟹β t') → ∃ t₁', t' = .abs T t₁' ∧ t₁ ⟹β t₁' := by
+lemma pbeta_abs_inv₁ {T : τ} {t₁ t' : Term τ} : λT, t₁ ⟹β t' → ∃ t₁', t' = λT, t₁' ∧ t₁ ⟹β t₁' := by
   intro ht
   cases ht with
   | refl => exact ⟨_, rfl, .refl⟩
   | abs ht₁ => exact ⟨_, rfl, ht₁⟩
 
 -- Takahashi1995 §1 (1)
-lemma pbeta_closed {t t' : Term τ} : (t ⟶β t') → t ⟹β t' := by
+lemma pbeta_closed {t t' : Term τ} : t ⟶β t' → t ⟹β t' := by
   intro ht
   induction ht with
   | abs T ht => exact .abs ht
@@ -201,7 +200,7 @@ lemma pbeta_closed {t t' : Term τ} : (t ⟶β t') → t ⟹β t' := by
   | appabs => exact .appabs .refl .refl
 
 -- Takahashi1995 §1 (2)
-lemma multi_beta_closed {t t' : Term τ} : (t ⟹β t') → t ⟶*β t' := by
+lemma multi_beta_closed {t t' : Term τ} : t ⟹β t' → t ⟶*β t' := by
   intro ht
   induction t generalizing t' with
   | var k =>
@@ -219,7 +218,7 @@ lemma multi_beta_closed {t t' : Term τ} : (t ⟹β t') → t ⟶*β t' := by
       exact multi_trans (multi_beta_app₁ (ih₁ (.abs ht₁))) (multi_trans (multi_beta_app₂ (ih₂ ht₂))
         (multi_closed .appabs))
 
-lemma pbeta_pres_not_fv {t t' : Term τ} {j : Nat} : (t ⟹β t') → ¬fv t j → ¬fv t' j := by
+lemma pbeta_pres_not_fv {t t' : Term τ} {j : Nat} : t ⟹β t' → ¬fv t j → ¬fv t' j := by
   intro ht hf
   induction ht generalizing j with
   | refl => exact hf
@@ -230,7 +229,7 @@ lemma pbeta_pres_not_fv {t t' : Term τ} {j : Nat} : (t ⟹β t') → ¬fv t j �
     obtain ⟨hf₁, hf₂⟩ := hf
     exact β_pres_not_fv (ih₂ hf₂) (ih₁ hf₁)
 
-lemma pbeta_shift {c : Nat} {t t' : Term τ} : (t ⟹β t') → shift c t ⟹β shift c t' := by
+lemma pbeta_shift {c : Nat} {t t' : Term τ} : t ⟹β t' → shift c t ⟹β shift c t' := by
   intro ht
   induction ht generalizing c with
   | refl => exact .refl
@@ -241,7 +240,7 @@ lemma pbeta_shift {c : Nat} {t t' : Term τ} : (t ⟹β t') → shift c t ⟹β 
     exact .appabs ih₁ ih₂
 
 lemma pbeta_unshift {t t' : Term τ} {c : Nat} :
-    ¬fv t c → (t ⟹β t') → unshift c t ⟹β unshift c t' := by
+    ¬fv t c → t ⟹β t' → unshift c t ⟹β unshift c t' := by
   intro hf ht
   induction ht generalizing c with
   | refl => exact .refl
@@ -258,8 +257,7 @@ lemma pbeta_unshift {t t' : Term τ} {c : Nat} :
     · exact pbeta_pres_not_fv ht₂ hf₂
     · exact pbeta_pres_not_fv ht₁ hf₁
 
-lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} :
-    (t ⟹β t') → (s ⟹β s') → ([j ↦ s] t) ⟹β [j ↦ s'] t' := by
+lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} : t ⟹β t' → s ⟹β s' → [j ↦ s] t ⟹β [j ↦ s'] t' := by
   intro ht hs
   induction t generalizing t' s s' j with
   | var k =>
@@ -281,13 +279,13 @@ lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} :
       exact .appabs (pbeta_abs_inv (ih₁ (.abs ht₁) hs)) (ih₂ ht₂ hs)
 
 -- Takahashi1995 §1 (3)
-lemma pbeta_β {t t' s s' : Term τ} : (t ⟹β t') → (s ⟹β s') → (β t s) ⟹β β t' s' := by
+lemma pbeta_β {t t' s s' : Term τ} : t ⟹β t' → s ⟹β s' → β t s ⟹β β t' s' := by
   intro ht hs
   exact pbeta_unshift (sub_pres_not_fv shift_not_fv) (pbeta_sub ht (pbeta_shift hs))
 
 lemma pbeta_appabs_inv {T : τ} {t₁ t₂ t' : Term τ} :
-    (.app (.abs T t₁) t₂ ⟹β t') →
-    ∃ t₁' t₂', (t₁ ⟹β t₁') ∧ (t₂ ⟹β t₂') ∧ (t' = .app (.abs T t₁') t₂' ∨ t' = β t₁' t₂') := by
+    (λT, t₁)•t₂ ⟹β t' →
+    ∃ t₁' t₂', t₁ ⟹β t₁' ∧ t₂ ⟹β t₂' ∧ (t' = (λT, t₁')•t₂' ∨ t' = β t₁' t₂') := by
   intro ht
   cases ht with
   | refl => exact ⟨_, _, .refl, .refl, .inl rfl⟩
@@ -298,11 +296,14 @@ lemma pbeta_appabs_inv {T : τ} {t₁ t₂ t' : Term τ} :
 
 -- Takahashi1995 §1 (5)
 def star : Term τ → Term τ
-  | .var k => .var k
-  | .abs T t => .abs T (star t)
+  | .var k => #k
+  | .abs T t => λT, star t
   | .app (.abs _ t₁) t₂ => β (star t₁) (star t₂)
-  | .app t₁ t₂ => .app (star t₁) (star t₂)
-theorem pbeta_star {t t' : Term τ} : (t ⟹β t') → t' ⟹β star t := by
+  | .app t₁ t₂ => star t₁•star t₂
+
+postfix:max "*" => star
+
+theorem pbeta_star {t t' : Term τ} : t ⟹β t' → t' ⟹β t* := by
   intro ht
   induction t generalizing t' with
   | var k =>
@@ -331,7 +332,7 @@ theorem pbeta_diamond : Diamond (@PBeta τ) := by
   exact ⟨_, pbeta_star ht₁, pbeta_star ht₂⟩
 
 -- PLFA: Confluence
-lemma pbeta_strip {t s s' : Term τ} : (t ⟹β s) → (t ⟹*β s') → ∃ t', (s ⟹*β t') ∧ s' ⟹β t' := by
+lemma pbeta_strip {t s s' : Term τ} : t ⟹β s → t ⟹*β s' → ∃ t', s ⟹*β t' ∧ s' ⟹β t' := by
   intro ht ht'
   induction ht' generalizing s with
   | refl => exact ⟨_, .refl, ht⟩
@@ -348,13 +349,13 @@ lemma multi_pbeta_diamond : Diamond (Multi (@PBeta τ)) := by
     obtain ⟨t'', hs₁', hs₂'⟩ := ih hs₁
     exact ⟨_, hs₁', .step hs₂ hs₂'⟩
 
-lemma multi_pbeta_closed {t t' : Term τ} : (t ⟶*β t') → t ⟹*β t' := by
+lemma multi_pbeta_closed {t t' : Term τ} : t ⟶*β t' → t ⟹*β t' := by
   intro ht
   induction ht with
   | refl => exact .refl
   | step ht ht' ih => exact .step (pbeta_closed ht) ih
 
-lemma multi_beta_closed' {t t' : Term τ} : (t ⟹*β t') → t ⟶*β t' := by
+lemma multi_beta_closed' {t t' : Term τ} : t ⟹*β t' → t ⟶*β t' := by
   intro ht
   induction ht with
   | refl => exact .refl
