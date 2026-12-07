@@ -6,8 +6,6 @@ Authors: Anthony DeRossi
 
 import Mathlib.Tactic.Linarith
 
-open Mathlib
-
 namespace Context
 
 variable {τ : Type}

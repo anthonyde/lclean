@@ -13,7 +13,7 @@ import LC.Syntax
 import LC.Types
 import Mathlib.Tactic.Linarith
 
-open Context Mathlib Multi Relations Semantics Subst Syntax Types
+open Context Multi Relations Semantics Subst Syntax Types
 
 namespace Norm
 

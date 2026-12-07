@@ -11,7 +11,7 @@ import LC.Subst
 import LC.Syntax
 import Mathlib.Tactic.Linarith
 
-open Context Mathlib Relations Semantics Subst Syntax
+open Context Relations Semantics Subst Syntax
 
 namespace Types
 
