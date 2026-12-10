@@ -158,8 +158,7 @@ lemma inst_closed_env {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} : Inst n Δ
 
 lemma inst_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} :
     (hI : Inst n Δ σ) → ∀ (i : Nat) T t, (h : i < n) →
-    Δ[i]'(by rw [inst_Δ_length_eq hI]; exact h) = T →
-    σ[i]'(by rw [inst_σ_length_eq hI]; exact h) = t → R T t := by
+    Δ[i]'(inst_Δ_length_eq hI ▸ h) = T → σ[i]'(inst_σ_length_eq hI ▸ h) = t → R T t := by
   intro hI
   induction hI <;> grind only [= List.getElem_cons, = List.length_nil]
 
@@ -214,13 +213,11 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
         have hR' := (multi_pres_R hT₁ hs).mp hR
         have hT₁' := R_closed_wt hR'
         have hv := nf_val hT₁' hN
-        rw [← mextend_nil, ← mextend_cons] at hT₂'
-        have hT₂'' := msub_pres (.cons hv hR' .nil) hT₂'
         apply (multi_pres_R _ (multi_trans (multi_cbv_app₂ .abs hs)
           (multi_closed (.appabs hv)))).mpr
-        · rw [β, shift_closed hT₁']
-          dsimp [msub] at hT₂''
-          rw [unshift_closed hT₂'']
+        · have hT₂' := msub_pres (.cons hv hR' .nil) (mextend_cons ▸ mextend_nil ▸ hT₂')
+          dsimp [msub] at hT₂'
+          rw [β, shift_closed hT₁', unshift_closed hT₂']
           exact ih hT₂ (.cons hv hR' hI)
         · exact .app (.abs hT₂') hT₁
   | app t₁ t₂ ih₁ ih₂ => grind only [R, Typed, msub_app]
@@ -228,5 +225,4 @@ lemma msub_R {n : Nat} {Δ : List Ty} {σ : List (Term Ty)} {T : Ty} {t : Term T
 -- TAPL 12.1.6
 theorem normalization {T : Ty} {t : Term Ty} : ⊢ t : T → Halts CBV t := by
   intro hT
-  rw [← mextend_nil] at hT
-  exact R_halts (msub_R hT .nil)
+  exact R_halts (msub_R (mextend_nil ▸ hT) .nil)

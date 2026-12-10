@@ -80,9 +80,7 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
     cases hT with
     | var k hT =>
       cases c using Fin.cases with
-      | zero =>
-        rw [insert_zero]
-        exact .var k.succ hT
+      | zero => exact insert_zero ▸ .var k.succ hT
       | succ c =>
         dsimp [shift]
         split
@@ -97,10 +95,7 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
           assumption
   | abs T₁ t ih =>
     cases hT with
-    | abs hT₂ =>
-      apply Typed.abs
-      rw [← insert_succ]
-      exact ih hT₂
+    | abs hT₂ => exact .abs (insert_succ ▸ ih hT₂)
   | app t₁ t₂ ih₁ ih₂ =>
     cases hT with
     | app hT₁ hT₂ => exact .app (ih₁ hT₁) (ih₂ hT₂)
@@ -178,10 +173,7 @@ lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n +
     | abs hT₂ =>
       apply Typed.abs
       rw [← Fin.val_succ, shift_comm]
-      · apply ih
-        · rw [← insert_zero]
-          exact weakening hT
-        · exact hT₂
+      · exact ih (insert_zero ▸ weakening hT) hT₂
       · linarith
   | app t₁ t₂ ih₁ ih₂ =>
     cases hT' with
@@ -189,9 +181,8 @@ lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n +
 
 -- TAPL 9.3.8
 lemma β_pres {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} :
-    Γ ⊢ t : T → Γ ▹ T ⊢ t' : T' → Γ ⊢ β t' t : T' := by
-  rw [← insert_zero]
-  exact β_pres'
+    Γ ⊢ t : T → Γ ▹ T ⊢ t' : T' → Γ ⊢ β t' t : T' :=
+  insert_zero ▸ β_pres'
 
 -- TAPL 9.3.9
 theorem preservation {T : Ty} {t t' : Term Ty} : ⊢ t : T → t ⟶v t' → ⊢ t' : T := by

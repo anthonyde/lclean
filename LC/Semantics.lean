@@ -235,9 +235,7 @@ lemma pbeta_shift {c : Nat} {t t' : Term τ} : t ⟹β t' → shift c t ⟹β sh
   | refl => exact .refl
   | abs T ih => exact .abs ih
   | app ht₁ ht₂ ih₁ ih₂ => exact .app ih₁ ih₂
-  | appabs ht₁ ht₂ ih₁ ih₂ =>
-    rw [β_shift_comm]
-    exact .appabs ih₁ ih₂
+  | appabs ht₁ ht₂ ih₁ ih₂ => exact β_shift_comm ▸ .appabs ih₁ ih₂
 
 lemma pbeta_unshift {t t' : Term τ} {c : Nat} :
     ¬fv t c → t ⟹β t' → unshift c t ⟹β unshift c t' := by
@@ -274,9 +272,7 @@ lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} : t ⟹β t' → s ⟹β s' → 
     cases ht with
     | refl => exact .app (ih₁ .refl hs) (ih₂ .refl hs)
     | app ht₁ ht₂ => exact .app (ih₁ ht₁ hs) (ih₂ ht₂ hs)
-    | appabs ht₁ ht₂ =>
-      rw [β_sub_comm]
-      exact .appabs (pbeta_abs_inv (ih₁ (.abs ht₁) hs)) (ih₂ ht₂ hs)
+    | appabs ht₁ ht₂ => exact β_sub_comm ▸ .appabs (pbeta_abs_inv (ih₁ (.abs ht₁) hs)) (ih₂ ht₂ hs)
 
 -- Takahashi1995 §1 (3)
 lemma pbeta_β {t t' s s' : Term τ} : t ⟹β t' → s ⟹β s' → β t s ⟹β β t' s' := by
