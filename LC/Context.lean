@@ -36,8 +36,8 @@ lemma extend_mem_succ {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin n} : (Γ ▹ T)[i
 lemma insert_zero {n : Nat} {Γ : Ctx n} {T : τ} : [Γ << T]0 = Γ ▹ T := by
   cases Γ <;> rfl
 
-lemma insert_succ {n : Nat} {Γ : Ctx n} {T T' : τ} {c : Fin (n + 1)} :
-    [Γ ▹ T << T']c.succ = [Γ << T']c ▹ T := rfl
+lemma insert_extend_comm {n : Nat} {Γ : Ctx n} {T T' : τ} {c : Fin (n + 1)} :
+    [Γ << T']c ▹ T = [Γ ▹ T << T']c.succ := rfl
 
 -- Looking up the insertion index gives the inserted type
 lemma insert_mem {n : Nat} (Γ : Ctx n) {T : τ} {i : Fin (n + 1)} : ([Γ << T]i)[i] = T := by

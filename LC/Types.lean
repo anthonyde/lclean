@@ -95,7 +95,7 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
           assumption
   | abs T₁ t ih =>
     cases hT with
-    | abs hT₂ => exact .abs (insert_succ ▸ ih hT₂)
+    | abs hT₂ => exact .abs (insert_extend_comm ▸ ih hT₂)
   | app t₁ t₂ ih₁ ih₂ =>
     cases hT with
     | app hT₁ hT₂ => exact .app (ih₁ hT₁) (ih₂ hT₂)
