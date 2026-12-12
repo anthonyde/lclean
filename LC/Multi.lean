@@ -7,6 +7,7 @@ Authors: Anthony DeRossi
 import LC.Context
 import LC.Subst
 import LC.Syntax
+import Mathlib.Tactic.Linarith
 
 open Context Subst Syntax
 
