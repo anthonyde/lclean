@@ -38,8 +38,8 @@ inductive Typed : ∀ {n : Nat}, @Ctx Ty n → Term Ty → Ty → Prop
     Typed Γ t₂ T₁ →
     Typed Γ (t₁•t₂) T₂
 
-notation:65 "⊢ " t " : " T:65 => Typed ∅ t T
-notation:65 Γ " ⊢ " t " : " T:65 => Typed Γ t T
+notation:60 "⊢ " t " : " T:65 => Typed ∅ t T
+notation:60 Γ " ⊢ " t " : " T:65 => Typed Γ t T
 
 -- TAPL 9.3.4
 lemma canon_fn {T₁ T₂ : Ty} {t : Term Ty} : Val t → ⊢ t : T₁ ⤳ T₂ → ∃ s, t = λT₁, s := by
@@ -73,7 +73,7 @@ lemma nf_val {T : Ty} {t : Term Ty} : ⊢ t : T → NormalForm CBV t → Val t :
 
 -- A context with an insertion types a term shifted s.t. there is a hole at the inserted index.
 theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.succ} :
-    Γ ⊢ t : T → [Γ << T'] c ⊢ shift ↑c t : T := by
+    Γ ⊢ t : T → [Γ << T']c ⊢ shift ↑c t : T := by
   intro hT
   induction t generalizing n Γ T with
   | var k =>
@@ -133,13 +133,13 @@ example : ∅ ▹ ι ⊢ #0 : ι := by
   apply Typed.var 0
   rfl
 
-example : [∅ ▹ ι << ι ⤳ ι] 0 ⊢ ↑¹#0 : ι := by
+example : [∅ ▹ ι << ι ⤳ ι]0 ⊢ ↑¹#0 : ι := by
   apply weakening
   apply Typed.var 0
   rfl
 
 lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n + 1)} :
-    Γ ⊢ t : T → [Γ << T] c ⊢ t' : T' → Γ ⊢ unshift c [c ↦ shift c t] t' : T' := by
+    Γ ⊢ t : T → [Γ << T]c ⊢ t' : T' → Γ ⊢ unshift c [c ↦ shift c t] t' : T' := by
   intro hT hT'
   induction t' generalizing n t T' with
   | var k =>
