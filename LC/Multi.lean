@@ -18,7 +18,7 @@ variable {τ : Type}
 -- SF2: Norm
 def msub (j : Nat) : List (Term τ) → Term τ → Term τ
   | [], t => t
-  | v :: σ', t => [j ↦ v] msub (j + 1) σ' t
+  | v :: σ', t => [j ↦ v](msub (j + 1) σ' t)
 
 def mbuild : (Δ : List τ) → @Ctx τ Δ.length
   | [] => .empty

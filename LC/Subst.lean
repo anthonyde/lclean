@@ -43,13 +43,13 @@ def sub (j : Nat) (s : Term τ) : Term τ → Term τ
   | .abs T t => λT, sub (j + 1) ↑¹s t
   | .app t₁ t₂ => sub j s t₁•sub j s t₂
 
-notation:max "[" j " ↦ " s "] " t:70 => sub j s t
+notation:max "[" j " ↦ " s "]" t:arg => sub j s t
 
-theorem shift_sub {t s : Term τ} {c : Nat} : [c ↦ s] shift c t = shift c t := by
+theorem shift_sub {t s : Term τ} {c : Nat} : [c ↦ s](shift c t) = shift c t := by
   induction t generalizing s c <;> grind only [shift, sub]
 
 theorem sub_shift_comm {t s : Term τ} {c j : Nat} :
-    c ≤ j → shift c [j ↦ s] t = [j + 1 ↦ shift c s] shift c t := by
+    c ≤ j → shift c [j ↦ s]t = [j + 1 ↦ shift c s](shift c t) := by
   induction t generalizing s c j <;> grind only [shift, shift_comm, sub]
 
 -- Free variables of a term
@@ -69,11 +69,11 @@ theorem unshift_pres_not_fv {t : Term τ} {c j : Nat} (hf : ¬fv t c) (hf' : ¬f
     c ≤ j → ¬fv (unshift c t) j := by
   induction t generalizing c j <;> grind only [fv, unshift]
 
-theorem sub_pres_not_fv {t s : Term τ} {j : Nat} (hf : ¬fv s j) : ¬fv ([j ↦ s] t) j := by
+theorem sub_pres_not_fv {t s : Term τ} {j : Nat} (hf : ¬fv s j) : ¬fv [j ↦ s]t j := by
   induction t generalizing s j <;> grind only [fv, shift_pres_not_fv, sub]
 
 theorem sub_pres_not_fv_ne {t s : Term τ} {j k : Nat} (hf : ¬fv s k) (hf' : ¬fv t k) :
-    j ≠ k → ¬fv ([j ↦ s] t) k := by
+    j ≠ k → ¬fv [j ↦ s]t k := by
   induction t generalizing s j k <;> grind only [fv, shift_pres_not_fv, sub]
 
 theorem shift_unshift_comm {t : Term τ} {c₁ c₂ : Nat} (hf : ¬fv t c₂) :
@@ -81,12 +81,12 @@ theorem shift_unshift_comm {t : Term τ} {c₁ c₂ : Nat} (hf : ¬fv t c₂) :
   induction t generalizing c₁ c₂ <;> grind only [fv, shift, unshift]
 
 theorem sub_unshift_comm {t s : Term τ} {c j : Nat} (hf : ¬fv s c) (hf' : ¬fv t c) :
-    j < c → unshift c [j ↦ s] t = [j ↦ unshift c s] unshift c t := by
+    j < c → unshift c [j ↦ s]t = [j ↦ unshift c s](unshift c t) := by
   induction t generalizing s c j <;>
     grind only [fv, shift_pres_not_fv, shift_unshift_comm, sub, unshift]
 
 -- β-reduction
-abbrev β (t s : Term τ) : Term τ := ↑⁻¹[0 ↦ ↑¹s] t
+abbrev β (t s : Term τ) : Term τ := ↑⁻¹[0 ↦ ↑¹s]t
 
 theorem β_pres_not_fv {t s : Term τ} {j : Nat} (hf : ¬fv s j) (hf' : ¬fv t (j + 1)) :
     ¬fv (β t s) j := by
@@ -107,7 +107,7 @@ theorem β_unshift_comm {t s : Term τ} {c : Nat} (hf : ¬fv s c) (hf' : ¬fv t 
   grind only [shift_pres_not_fv, shift_unshift_comm, sub_unshift_comm, unshift_comm]
 
 theorem β_sub_comm {t s₁ s₂ : Term τ} {j : Nat} :
-    [j ↦ s₂] β t s₁ = β ([j + 1 ↦ ↑¹s₂] t) [j ↦ s₂] s₁ := by
+    [j ↦ s₂](β t s₁) = β [j + 1 ↦ ↑¹s₂]t [j ↦ s₂]s₁ := by
   unfold β
   generalize hc : 0 = c
   have hj : c ≤ j := by omega

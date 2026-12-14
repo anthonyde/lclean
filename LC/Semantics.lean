@@ -255,7 +255,7 @@ lemma pbeta_unshift {t t' : Term τ} {c : Nat} :
     · exact pbeta_pres_not_fv ht₂ hf₂
     · exact pbeta_pres_not_fv ht₁ hf₁
 
-lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} : t ⟹β t' → s ⟹β s' → [j ↦ s] t ⟹β [j ↦ s'] t' := by
+lemma pbeta_sub {t t' s s' : Term τ} {j : Nat} : t ⟹β t' → s ⟹β s' → [j ↦ s]t ⟹β [j ↦ s']t' := by
   intro ht hs
   induction t generalizing t' s s' j with
   | var k =>

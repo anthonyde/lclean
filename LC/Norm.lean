@@ -119,11 +119,11 @@ lemma msub_closed {T : Ty} {t : Term Ty} {j : Nat} {σ : List (Term Ty)} :
   msub_closed' (by linarith)
 
 lemma sub_comm {i j : Nat} {T T' : Ty} {t s s' : Term Ty} :
-    ⊢ s : T → ⊢ s' : T' → i ≠ j → [i ↦ s] [j ↦ s'] t = [j ↦ s'] [i ↦ s] t := by
+    ⊢ s : T → ⊢ s' : T' → i ≠ j → [i ↦ s][j ↦ s']t = [j ↦ s'][i ↦ s]t := by
   induction t generalizing i j s s' <;> grind only [shift_closed, sub, sub_closed]
 
 lemma sub_msub_comm {i j : Nat} {σ : List (Term Ty)} {T : Ty} {t s : Term Ty} :
-    ⊢ s : T → ClosedEnv σ → i < j → [i ↦ s] msub j σ t = msub j σ [i ↦ s] t := by
+    ⊢ s : T → ClosedEnv σ → i < j → [i ↦ s](msub j σ t) = msub j σ [i ↦ s]t := by
   induction σ generalizing j <;> grind only [ClosedEnv, msub, sub_comm]
 
 lemma msub_var {j k : Nat} {σ : List (Term Ty)} :

@@ -115,10 +115,10 @@ lemma unshift_closed {T : Ty} {t : Term Ty} : ⊢ t : T → ↑⁻¹t = t :=
   unshift_closed' (by linarith)
 
 lemma sub_closed' {n j : Nat} {Γ : Ctx n} {T : Ty} {t s : Term Ty} :
-    n ≤ j → Γ ⊢ t : T → [j ↦ s] t = t := by
+    n ≤ j → Γ ⊢ t : T → [j ↦ s]t = t := by
   induction t generalizing n j T s <;> grind only [Typed, sub]
 
-lemma sub_closed {T : Ty} {t s : Term Ty} {j : Nat} : ⊢ t : T → [j ↦ s] t = t :=
+lemma sub_closed {T : Ty} {t s : Term Ty} {j : Nat} : ⊢ t : T → [j ↦ s]t = t :=
   sub_closed' (by linarith)
 
 lemma weakening_closed {n : Nat} {Γ : Ctx n} {T : Ty} {t : Term Ty} : ⊢ t : T → Γ ⊢ t : T := by
@@ -139,7 +139,7 @@ example : [∅ ▹ ι << ι ⤳ ι]0 ⊢ ↑¹#0 : ι := by
   rfl
 
 lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n + 1)} :
-    Γ ⊢ t : T → [Γ << T]c ⊢ t' : T' → Γ ⊢ unshift c [c ↦ shift c t] t' : T' := by
+    Γ ⊢ t : T → [Γ << T]c ⊢ t' : T' → Γ ⊢ unshift c [c ↦ shift c t]t' : T' := by
   intro hT hT'
   induction t' generalizing n t T' with
   | var k =>
