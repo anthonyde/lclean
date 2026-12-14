@@ -83,9 +83,9 @@ lemma mextend_mem {Δ : List τ} {n : Nat} {Γ : Ctx n} {i : Fin (Δ.length + n)
     · exact mbuild_mem ▸ rfl
     · rfl
 
-lemma mextend_nil : mextend (@List.nil τ) ∅ = ∅ := rfl
+lemma mextend_nil : mextend ([] : List τ) ∅ = (∅ : Ctx 0) := rfl
 
-lemma mextend_cons {Δ : List τ} {T : τ} : mextend (T :: Δ) ∅ = mextend Δ ∅ ▹ T := rfl
+lemma mextend_cons {Δ : List τ} {T : τ} : mextend (T :: Δ) (∅ : Ctx 0) = mextend Δ ∅ ▹ T := rfl
 
 lemma mextend_extend {Δ : List τ} {n : Nat} {Γ : Ctx n} {T : τ} :
     mextend Δ Γ ▹ T = mextend Δ (Γ ▹ T) := rfl

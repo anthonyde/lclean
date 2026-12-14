@@ -15,8 +15,10 @@ inductive Ctx : Nat → Type
   | extend {n : Nat} (Γ : Ctx n) (T : τ) :
     Ctx (n + 1)
 
-notation "∅" => Ctx.empty
 infixl:60 " ▹ " => Ctx.extend
+
+@[default_instance]
+instance : EmptyCollection (@Ctx τ 0) := ⟨.empty⟩
 
 def Ctx.mem {n : Nat} : @Ctx τ n → Fin n → τ
   | extend _ T, 0 => T
