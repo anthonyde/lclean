@@ -40,8 +40,7 @@ lemma mbuild_mem {Δ : List τ} {i : Fin Δ.length} : (mbuild Δ)[i] = Δ[i] := 
     | succ i' => exact ih
 
 lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n + m)} :
-    (mcat Γ₁ Γ₂)[i] =
-    if h : m ≤ i then Γ₁[i.subNat m h] else Γ₂[i.castLT (by linarith)] := by
+    (mcat Γ₁ Γ₂)[i] = if h : m ≤ i then Γ₁[i.subNat m h] else Γ₂[i.castLT (by omega)] := by
   induction Γ₂ with
   | empty =>
     rw [dite_cond_eq_true (by grind only)]
@@ -64,8 +63,7 @@ lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n +
           linarith
 
 lemma mextend_mem {Δ : List τ} {n : Nat} {Γ : Ctx n} {i : Fin (Δ.length + n)} :
-    (mextend Δ Γ)[i] =
-    if h : n ≤ i then Δ[i - n]'(by grind only) else Γ[i.castLT (by linarith)] := by
+    (mextend Δ Γ)[i] = if h : n ≤ i then Δ[i - n]'(by omega) else Γ[i.castLT (by omega)] := by
   induction Δ with
   | nil =>
     split
@@ -82,8 +80,7 @@ lemma mextend_mem {Δ : List τ} {n : Nat} {Γ : Ctx n} {i : Fin (Δ.length + n)
   | cons T Δ' ih =>
     rw [mextend, mcat_mem]
     split
-    · rw [mbuild_mem]
-      rfl
+    · exact mbuild_mem ▸ rfl
     · rfl
 
 lemma mextend_nil : mextend (@List.nil τ) ∅ = ∅ := rfl
