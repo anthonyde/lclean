@@ -86,11 +86,11 @@ theorem weakening {n : Nat} {Γ : Ctx n} {T T' : Ty} {t : Term Ty} {c : Fin n.su
         split
         case' var.var.succ.isTrue =>
           apply Typed.var k.castSucc
-          rw [insert_mem_below]
+          rw [mem_insert_below]
         case' var.var.succ.isFalse h =>
           rw [not_lt] at h
           apply Typed.var k.succ
-          rw [insert_mem_above]
+          rw [mem_insert_above]
         all_goals
           assumption
   | abs T₁ t ih =>
@@ -151,21 +151,21 @@ lemma β_pres' {n : Nat} {Γ : Ctx n} {T T' : Ty} {t t' : Term Ty} {c : Fin (n +
       case var.var.isTrue h =>
         rw [Fin.val_eq_val] at h
         subst k
-        rw [shift_unshift, insert_mem]
+        rw [shift_unshift, mem_insert]
         exact hT
       case var.var.isFalse =>
         dsimp [unshift]
         split
         case isTrue h =>
           apply Typed.var (k.castLT (by omega))
-          rw [← insert_mem_below, Fin.castSucc_castLT]
+          rw [← mem_insert_below, Fin.castSucc_castLT]
           exact h
         case isFalse =>
           have hk : k ≠ 0 := by
             intro hc
             simp_all only [Fin.le_zero_iff, Fin.val_fin_lt, not_lt, not_true_eq_false]
           apply Typed.var (k.pred hk)
-          rw [← insert_mem_above, Fin.succ_pred]
+          rw [← mem_insert_above, Fin.succ_pred]
           rw [Fin.le_castSucc_iff, Fin.succ_pred]
           omega
   | abs T₁ s ih =>

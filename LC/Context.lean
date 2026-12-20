@@ -31,7 +31,7 @@ def Ctx.insert {n : Nat} : @Ctx τ n → τ → Fin (n + 1) → @Ctx τ (n + 1)
 notation:95 Γ:arg "[" i "]" => Ctx.mem Γ i
 notation:max "[" Γ " << " T "]" i:95 => Ctx.insert Γ T i
 
-theorem extend_mem_succ {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin n} : (Γ ▹ T)[i.succ] = Γ[i] := rfl
+theorem mem_extend_succ {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin n} : (Γ ▹ T)[i.succ] = Γ[i] := rfl
 
 theorem insert_zero {n : Nat} {Γ : Ctx n} {T : τ} : [Γ << T]0 = Γ ▹ T := by
   cases Γ <;> rfl
@@ -40,7 +40,7 @@ theorem insert_extend_comm {n : Nat} {Γ : Ctx n} {T T' : τ} {c : Fin (n + 1)} 
     [Γ << T']c ▹ T = [Γ ▹ T << T']c.succ := rfl
 
 -- Looking up the insertion index gives the inserted type
-theorem insert_mem {n : Nat} (Γ : Ctx n) {T : τ} {i : Fin (n + 1)} : ([Γ << T]i)[i] = T := by
+theorem mem_insert {n : Nat} (Γ : Ctx n) {T : τ} {i : Fin (n + 1)} : ([Γ << T]i)[i] = T := by
   induction Γ with
   | empty =>
     cases i using Fin.cases with
@@ -52,7 +52,7 @@ theorem insert_mem {n : Nat} (Γ : Ctx n) {T : τ} {i : Fin (n + 1)} : ([Γ << T
     | succ i => exact ih
 
 -- Looking up an index below the insertion index gives the underlying type
-theorem insert_mem_below {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin (n + 1)} {j : Fin n} :
+theorem mem_insert_below {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin (n + 1)} {j : Fin n} :
     j.castSucc < i → ([Γ << T]i)[j.castSucc] = Γ[j] := by
   intro h
   induction Γ with
@@ -68,7 +68,7 @@ theorem insert_mem_below {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin (n + 1)} {j : 
         exact ih h
 
 -- Looking up an index above the insertion index gives the underlying type
-theorem insert_mem_above {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin (n + 1)} {j : Fin n} :
+theorem mem_insert_above {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin (n + 1)} {j : Fin n} :
     i ≤ j.castSucc → ([Γ << T]i)[j.succ] = Γ[j] := by
   intro h
   induction Γ with

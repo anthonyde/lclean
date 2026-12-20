@@ -49,7 +49,7 @@ lemma mcat_mem {n m : Nat} {Γ₁ : @Ctx τ n} {Γ₂ : @Ctx τ m} {i : Fin (n +
     cases i using Fin.cases with
     | zero => rfl
     | succ i' =>
-      rw [mcat, extend_mem_succ, ih]
+      rw [mcat, mem_extend_succ, ih]
       split <;> split
       case extend.succ.isTrue.isTrue =>
         congr 1
