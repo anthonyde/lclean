@@ -28,8 +28,8 @@ def Ctx.insert {n : Nat} : @Ctx τ n → τ → Fin (n + 1) → @Ctx τ (n + 1)
   | Γ, T, 0 => Γ ▹ T
   | extend Γ' T', T, ⟨i + 1, hi⟩ => Γ'.insert T ⟨i, Nat.succ_lt_succ_iff.mp hi⟩ ▹ T'
 
-notation:65 Γ:arg "[" i "]" => Ctx.mem Γ i
-notation:60 "[" Γ " << " T "]" i:arg => Ctx.insert Γ T i
+notation:95 Γ:arg "[" i "]" => Ctx.mem Γ i
+notation:max "[" Γ " << " T "]" i:95 => Ctx.insert Γ T i
 
 theorem extend_mem_succ {n : Nat} {Γ : Ctx n} {T : τ} {i : Fin n} : (Γ ▹ T)[i.succ] = Γ[i] := rfl
 
