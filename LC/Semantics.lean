@@ -28,7 +28,7 @@ notation:65 t:66 " ⟶*n " t':65 => Multi CBN t t'
 -- Call-by-value semantics
 inductive Val : Term τ → Prop
   | abs : ∀ {T t},
-    Val λT, t
+    Val (λT, t)
 inductive CBV : Term τ → Term τ → Prop
   | app₁ : ∀ {t₁ t₁' t₂},
     CBV t₁ t₁' →
@@ -48,7 +48,7 @@ notation:65 t:66 " ⟶*v " t':65 => Multi CBV t t'
 inductive Beta : Term τ → Term τ → Prop
   | abs : ∀ {T t t'},
     Beta t t' →
-    Beta (λT, t) λT, t'
+    Beta (λT, t) (λT, t')
   | app₁ : ∀ {t₁ t₁' t₂},
     Beta t₁ t₁' →
     Beta (t₁•t₂) (t₁'•t₂)
@@ -68,7 +68,7 @@ inductive PBeta : Term τ → Term τ → Prop
     PBeta t t
   | abs : ∀ {T t t'},
     PBeta t t' →
-    PBeta (λT, t) λT, t'
+    PBeta (λT, t) (λT, t')
   | app : ∀ {t₁ t₁' t₂ t₂'},
     PBeta t₁ t₁' →
     PBeta t₂ t₂' →
@@ -81,10 +81,10 @@ inductive PBeta : Term τ → Term τ → Prop
 infixl:65 " ⟹β " => PBeta
 notation:65 t:66 " ⟹*β " t':65 => Multi PBeta t t'
 
-example {T : τ} : (λT, #0)•λT, #0 ⟶n λT, #0 := by
+example {T : τ} : (λT, #0)•(λT, #0) ⟶n λT, #0 := by
   exact .abs
 
-example {T : τ} : (λT, #0)•λT, #0 ⟶v λT, #0 := by
+example {T : τ} : (λT, #0)•(λT, #0) ⟶v λT, #0 := by
   exact .appabs .abs
 
 lemma val_nf {t : Term τ} : Val t → NormalForm CBV t := by

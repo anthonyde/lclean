@@ -133,7 +133,7 @@ lemma msub_var {j k : Nat} {σ : List (Term Ty)} :
     grind only [= List.getElem_cons, ClosedEnv, msub_closed, sub, sub_msub_comm]
 
 lemma msub_abs {j : Nat} {σ : List (Term Ty)} {T : Ty} {t : Term Ty} :
-    ClosedEnv σ → msub j σ λT, t = λT, msub (j + 1) σ t := by
+    ClosedEnv σ → msub j σ (λT, t) = λT, msub (j + 1) σ t := by
   induction σ generalizing j t <;> grind only [ClosedEnv, msub, shift_closed, sub]
 
 lemma msub_app {j : Nat} {σ : List (Term Ty)} {t₁ t₂ : Term Ty} :

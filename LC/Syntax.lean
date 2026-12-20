@@ -13,5 +13,5 @@ inductive Term (τ : Type) : Type
   | app : Term τ → Term τ → Term τ
 
 prefix:max "#" => Term.var
-notation:arg "λ" T ", " t:70 => Term.abs T t
+notation:70 "λ" T ", " t:70 => Term.abs T t
 infixl:70 "•" => Term.app
